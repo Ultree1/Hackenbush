@@ -1,0 +1,26 @@
+[gd_scene load_steps=5 format=3 uid="uid://c4dvyulwqgf24"]
+
+[ext_resource type="Script" uid="uid://c54boia4250xk" path="res://Scenes/Multiplayer/high_level_network_player.gd" id="1_jvuf2"]
+[ext_resource type="Texture2D" uid="uid://3bex1ai0bevt" path="res://icon.svg" id="2_u6grq"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_u0d7c"]
+size = Vector2(127, 126)
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_5jodr"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+
+[node name="HighLevelNetworkPlayer" type="CharacterBody2D"]
+motion_mode = 1
+script = ExtResource("1_jvuf2")
+
+[node name="Icon" type="Sprite2D" parent="."]
+texture = ExtResource("2_u6grq")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0.5, 0)
+shape = SubResource("RectangleShape2D_u0d7c")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
+replication_config = SubResource("SceneReplicationConfig_5jodr")

@@ -1,0 +1,18 @@
+[gd_scene load_steps=3 format=3 uid="uid://nr1iqma1ru3o"]
+
+[ext_resource type="Script" uid="uid://uocedakcpfji" path="res://graph_visualizer.gd" id="1_hlxga"]
+[ext_resource type="Texture2D" uid="uid://qiwkuh6rpjl4" path="res://sprites/Placeholder Green Square.png" id="2_g3ld1"]
+
+[node name="GraphVisualizer" type="Node2D" node_paths=PackedStringArray("ground_marker")]
+script = ExtResource("1_hlxga")
+ground_marker = NodePath("Sprite2D/GroundMarker")
+node_count = 15
+edge_count = 20
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(412.5, 585.875)
+scale = Vector2(80.20833, 7.822915)
+texture = ExtResource("2_g3ld1")
+
+[node name="GroundMarker" type="Marker2D" parent="Sprite2D"]
+position = Vector2(0, -11.758133)

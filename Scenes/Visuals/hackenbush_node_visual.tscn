@@ -1,0 +1,29 @@
+[gd_scene load_steps=4 format=3 uid="uid://c6dg3rl76u2uy"]
+
+[ext_resource type="Script" uid="uid://cfljvgw1he1e2" path="res://Scenes/Visuals/hackenbush_node_visual.gd" id="1_ejk56"]
+[ext_resource type="Texture2D" uid="uid://bxpgn37a3ir7r" path="res://sprites/Circle.png" id="1_xs53a"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_ejk56"]
+radius = 18.0
+
+[node name="HackenbushNodeVisual" type="Node2D" node_paths=PackedStringArray("sprite", "circleCollider")]
+script = ExtResource("1_ejk56")
+sprite = NodePath("SpriteScale/Sprite2D")
+circleCollider = NodePath("ClickRadius/CircleButton")
+erase_animation_time = 0.5
+
+[node name="SpriteScale" type="Node2D" parent="."]
+position = Vector2(1.5378e-05, 1.5497208e-05)
+scale = Vector2(0.05, 0.05)
+
+[node name="Sprite2D" type="Sprite2D" parent="SpriteScale"]
+texture = ExtResource("1_xs53a")
+
+[node name="ClickRadius" type="Area2D" parent="."]
+
+[node name="CircleButton" type="CollisionShape2D" parent="ClickRadius"]
+shape = SubResource("CircleShape2D_ejk56")
+
+[connection signal="input_event" from="ClickRadius" to="." method="_on_click_radius_input_event"]
+[connection signal="mouse_entered" from="ClickRadius" to="." method="_on_click_radius_mouse_entered"]
+[connection signal="mouse_exited" from="ClickRadius" to="." method="_on_click_radius_mouse_exited"]
