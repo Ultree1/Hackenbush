@@ -4,9 +4,10 @@
 [ext_resource type="Texture2D" uid="uid://bxpgn37a3ir7r" path="res://sprites/Circle.png" id="1_xs53a"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_ejk56"]
-radius = 18.0
+radius = 15.0
 
 [node name="HackenbushNodeVisual" type="Node2D" node_paths=PackedStringArray("sprite", "circleCollider")]
+z_index = 1
 script = ExtResource("1_ejk56")
 sprite = NodePath("SpriteScale/Sprite2D")
 circleCollider = NodePath("ClickRadius/CircleButton")

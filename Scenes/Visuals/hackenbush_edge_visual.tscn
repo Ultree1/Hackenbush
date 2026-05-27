@@ -1,16 +1,9 @@
-[gd_scene load_steps=3 format=3 uid="uid://s07834xj7an3"]
+[gd_scene load_steps=2 format=3 uid="uid://s07834xj7an3"]
 
 [ext_resource type="Script" uid="uid://ct3nmbryvcdy0" path="res://Scenes/Visuals/hackenbush_edge_visual.gd" id="1_kq7et"]
 
-[sub_resource type="Curve2D" id="Curve2D_rb4pt"]
-_data = {
-"points": PackedVector2Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 0)
-}
-point_count = 2
-
-[node name="HackenbushEdgeVisual" type="Node2D" node_paths=PackedStringArray("path", "line", "mouseArea", "lineCollider")]
+[node name="HackenbushEdgeVisual" type="Node2D" node_paths=PackedStringArray("line", "mouseArea", "lineCollider")]
 script = ExtResource("1_kq7et")
-path = NodePath("Path2D")
 line = NodePath("Line2D")
 mouseArea = NodePath("Area2D")
 lineCollider = NodePath("Area2D/CollisionPolygon2D")
@@ -18,15 +11,12 @@ line_collider_width = 16
 line_collider_node_spacing = 50
 erase_animation_time = 0.5
 
-[node name="Path2D" type="Path2D" parent="."]
-z_index = -1
-curve = SubResource("Curve2D_rb4pt")
-
 [node name="Line2D" type="Line2D" parent="."]
 z_index = -2
 points = PackedVector2Array(0, 0, 10, 0)
 width = 8.0
 default_color = Color(0.120000005, 0.120000005, 1, 1)
+joint_mode = 2
 
 [node name="Area2D" type="Area2D" parent="."]
 

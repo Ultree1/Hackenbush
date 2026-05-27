@@ -1,5 +1,4 @@
-extends Node2D
-@export var path : Path2D
+class_name EdgeVisual extends Node2D
 @export var line : Line2D
 @export var mouseArea : Area2D
 @export var lineCollider : CollisionPolygon2D
@@ -16,11 +15,13 @@ var dragging : bool
 var updating : bool
 var click_origin : Vector2
 var offset : Vector2
+var bendiness : Vector2 = Vector2.INF
 
 signal edge_dragged
 signal edge_stop_dragged
 signal edge_clicked
-
+signal edge_hovered
+signal edge_unhovered
 static var colorDict : Dictionary = {
 	0 : Color(0.18, 0.263, 1.0, 1.0),
 	1 : Color(0.88, 0.132, 0.132, 1.0),
@@ -40,8 +41,30 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if(updating):
-		line.points[0] = node_a.global_position
-		line.points[1] = node_b.global_position
+
+		if(bendiness.is_equal_approx(Vector2.INF)):
+			straighten_line()
+		else:
+			line.points = _bake_bezier(node_a.global_position, bendiness, node_b.global_position)
+	if(dragging):
+		bendiness = _control_from_midpoint(node_a.global_position, get_global_mouse_position(), node_b.global_position)
+		line.points = _bake_bezier(node_a.global_position, bendiness, node_b.global_position)
+		
+func _control_from_midpoint(pos_a: Vector2, mouse: Vector2, pos_b: Vector2) -> Vector2:
+	return (mouse - 0.25 * pos_a - 0.25 * pos_b) / 0.5
+		
+func _bake_bezier(pos_a: Vector2, control: Vector2, pos_b: Vector2) -> PackedVector2Array:
+	var points = PackedVector2Array()
+	var steps = 12  # low enough to be cheap, high enough to look smooth
+	for i in range(steps + 1):
+		var t = i / float(steps)
+		var p = (1 - t) * (1 - t) * pos_a + 2 * (1 - t) * t * control + t * t * pos_b
+		points.append(p)
+	return points
+
+func straighten_line() -> void:
+	bendiness = Vector2.INF
+	line.points = [node_a.global_position, node_b.global_position]
 
 func erase_animation() -> void:
 	modulate = Color(1.0, 1.0, 1.0, 1.0)
@@ -61,12 +84,11 @@ func erase() -> void:
 
 func update_collision() -> void:
 	line.points[0] = node_a.global_position
-	line.points[1] = node_b.global_position
+	line.points[line.points.size()-1] = node_b.global_position
 	line.default_color = colorDict[color]
-	var direction_a = (node_b.global_position - node_a.global_position).normalized()
-	var point_a = node_a.global_position + direction_a*line_collider_node_spacing
-	var point_b = node_b.global_position - direction_a*line_collider_node_spacing
-	var baked_points : PackedVector2Array = PackedVector2Array([point_a, point_b])
+	var baked_points : PackedVector2Array 
+	for point in line.get_point_count():
+		baked_points.append(line.get_point_position(point))
 	lineCollider.polygon = Geometry2D.offset_polyline(baked_points, line_collider_width)[0]
 
 func disable_collision() -> void:
@@ -75,26 +97,17 @@ func disable_collision() -> void:
 func _on_line_hitbox_input_event(viewport: Node, event: InputEvent, shape_idx: int) -> void:
 	if (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT):
 		if(event.pressed):
-			click_origin = get_global_mouse_position()
-			get_viewport().set_input_as_handled()
-			dragging = true
-			edge_dragged.emit(self.id)
-			offset = global_position - get_global_mouse_position()
-			print("edge ",id," dragged!")
+			print("edge click origin is ", click_origin)
 
 			
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if not event.pressed:
-			dragging = false
-			edge_stop_dragged.emit(self.id)
-			if get_global_mouse_position().is_equal_approx(click_origin):
-				edge_clicked.emit(self.id)
-				print("edge ", id, " clicked")
+				pass
 
 
 func _on_line_hitbox_mouse_entered() -> void:
-	line.modulate = Color(2.0,2.0,2.0,2.0)
+	edge_hovered.emit(self)
 
 
 func on_line_hitbox_mouse_exited() -> void:
-	line.modulate = Color(1.0, 1.0, 1.0, 1.0)
+	edge_unhovered.emit(self)
