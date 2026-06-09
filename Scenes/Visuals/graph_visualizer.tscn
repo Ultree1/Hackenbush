@@ -1,19 +1,30 @@
-[gd_scene load_steps=3 format=3 uid="uid://nr1iqma1ru3o"]
+[gd_scene load_steps=5 format=3 uid="uid://nr1iqma1ru3o"]
 
 [ext_resource type="Script" uid="uid://uocedakcpfji" path="res://graph_visualizer.gd" id="1_hlxga"]
 [ext_resource type="Texture2D" uid="uid://c6via6i6u2ow" path="res://sprites/Placeholder White Square.png" id="2_g3ld1"]
+[ext_resource type="Script" uid="uid://co88k45hukity" path="res://Scenes/Visuals/physics_manager.gd" id="3_3r4ya"]
+[ext_resource type="Script" uid="uid://lfphrvsqr6de" path="res://Scenes/Visuals/input_handler.gd" id="4_sm3og"]
 
-[node name="GraphVisualizer" type="Node2D" node_paths=PackedStringArray("ground_marker")]
+[node name="GraphVisualizer" type="Node2D" node_paths=PackedStringArray("ground_marker", "_physics", "_input")]
 script = ExtResource("1_hlxga")
-ground_marker = NodePath("Sprite2D/GroundMarker")
-node_count = 15
-edge_count = 20
+ground_marker = NodePath("GroundMarker")
+node_count = 50
+edge_count = 2500
+_physics = NodePath("PhysicsManager")
+_input = NodePath("InputHandler")
+
+[node name="GroundMarker" type="Marker2D" parent="."]
+position = Vector2(412, 492)
+scale = Vector2(80.20833, 7.822915)
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 modulate = Color(0.27450982, 0.47058824, 0.19215687, 1)
-position = Vector2(412.5, 585.875)
-scale = Vector2(80.20833, 7.822915)
+position = Vector2(6823.5, 20600.5)
+scale = Vector2(3584.7917, 1675.7085)
 texture = ExtResource("2_g3ld1")
 
-[node name="GroundMarker" type="Marker2D" parent="Sprite2D"]
-position = Vector2(0, -11.758133)
+[node name="PhysicsManager" type="Node2D" parent="."]
+script = ExtResource("3_3r4ya")
+
+[node name="InputHandler" type="Node2D" parent="."]
+script = ExtResource("4_sm3og")

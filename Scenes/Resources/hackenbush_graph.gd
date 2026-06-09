@@ -4,18 +4,21 @@ const GROUNDED_NODE_ID = 0
 
 var edges: Dictionary = {}
 var nodes: Dictionary = {}
+var ground_nodes : Dictionary = {}
 
 var node_count = 0
 var edge_count = 0
 
+signal graph_changed()
 
-func create_node(node_id : String = str(node_count)) -> void:
+func create_node(is_grounded : bool = false, node_id : String = str(node_count)) -> void:
 	var new_node : HackenbushNode = HackenbushNode.new()
 	new_node.id = node_id
 	nodes[node_id] = new_node
-	print(nodes)
 	node_count += 1
-	print("node count is ", node_count) 
+	if(is_grounded):
+		ground_nodes[node_id] = new_node
+	
 
 func create_edge(node_a_id : String, node_b_id : String, color : int = 0, edge_id : String = str(edge_count)) -> void:
 	var new_edge : HackenbushEdge = HackenbushEdge.new()
@@ -31,7 +34,7 @@ func create_edge(node_a_id : String, node_b_id : String, color : int = 0, edge_i
 	print("edge count is ", edge_count)
 
 func generate_game(nodes : int, edges : int):
-	create_node("0")
+	create_node(true, "0")
 	for i in range(0, nodes):
 		create_node()
 	for i in range(0, edges):
@@ -99,7 +102,6 @@ func get_reachable_nodes(node : HackenbushNode = nodes["0"], visited_nodes : Dic
 	while(not queue.is_empty()):
 		var current = queue.pop_front()
 		return_array.append(current)
-		print("node ", current.id , " is reachable")
 		for edge in current.connections.size():
 			var connected = get_connected_node(current, edge)
 			if not visited_nodes.has(connected):
@@ -137,5 +139,38 @@ func get_ungrounded_nodes() -> Array:
 	
 	return []
 	
+func serialize() -> Dictionary:
+	var data = {"nodes" : {}, "edges" : {}, "ground_nodes" : ground_nodes }
+	for id in nodes:
+		var n = nodes[id]
+		data.nodes[id] = {"id" : n.id, "connections" : n.connections}
+	for id in edges:
+		var e = edges[id]
+		data.edges[id] = {"id" : e.id, "node_a" : e.node_a, "node_b" : e.node_b, "color" : e.color}
+	return data
+
+static func deserialize(data : Dictionary) -> HackenbushGraph:
+	var graph : HackenbushGraph = HackenbushGraph.new()
+	
+	for id in data.nodes:
+		var dict = data.nodes[id]
+		var new_node : HackenbushNode = HackenbushNode.new()
+		new_node.id = dict["id"]
+		new_node.connections = dict["connections"]
+		graph.nodes[id] = new_node
+		
+	for id in data.edges:
+		var dict = data.edges[id]
+		var new_edge : HackenbushEdge = HackenbushEdge.new()
+		new_edge.id = dict["id"]
+		new_edge.node_a = dict["node_a"]
+		new_edge.node_b = dict["node_b"]
+		new_edge.color = dict["color"]
+		graph.edges[id] = new_edge
+
+	if data.has("ground_nodes"):
+		graph.ground_nodes = data["ground_nodes"]
+	return graph
+		
 func get_height(node_id : String) -> void:
 	pass

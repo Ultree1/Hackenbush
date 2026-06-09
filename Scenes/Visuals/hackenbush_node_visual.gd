@@ -8,15 +8,19 @@ var id : String
 var dragging : bool = false
 var click_origin : Vector2
 var offset : Vector2 = Vector2.ZERO
-
+var velocity : Vector2 = Vector2.ZERO
 
 signal node_dragged
 signal node_stop_dragged
 signal node_hovered
 signal node_unhovered
+
 func _process(delta: float) -> void:
 	if(dragging):
 		global_position = get_global_mouse_position() + offset
+		velocity = Vector2.ZERO
+	global_position += velocity*delta
+	
 		
 
 func _on_click_radius_input_event(viewport: Node, event: InputEvent, shape_idx: int) -> void:
